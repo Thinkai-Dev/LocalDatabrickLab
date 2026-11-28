@@ -1,0 +1,32 @@
+services:
+  spark:
+    build:
+      context: ..
+      dockerfile: docker/spark.Dockerfile
+    image: retail-spark:phase3
+    container_name: retail-spark
+    working_dir: /workspace
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://localstack:4566
+      RAW_BUCKET: retail-lab-raw
+      PROCESSED_BUCKET: retail-lab-processed
+      ANALYTICS_BUCKET: retail-lab-analytics
+      LAKEHOUSE_ROOT: /workspace/lakehouse
+      PYSPARK_PYTHON: python3
+      SPARK_LOCAL_IP: 127.0.0.1
+      SPARK_LOCAL_HOSTNAME: localhost
+    volumes:
+      - ../etl:/workspace/etl:ro
+      - ../tests:/workspace/tests:ro
+      - ../lakehouse:/workspace/lakehouse
+      - spark-ivy:/root/.ivy2
+    depends_on:
+      localstack:
+        condition: service_healthy
+    command: ["sleep", "infinity"]
+    mem_limit: 8g
+volumes:
+  spark-ivy:
